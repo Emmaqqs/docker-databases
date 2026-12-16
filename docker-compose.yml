@@ -1,0 +1,97 @@
+services:
+  mysql:
+    image: mysql:8.0.36
+    container_name: mysql_server
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configura MYSQL_ROOT_PASSWORD en .env}
+      MYSQL_DATABASE: mydb
+      MYSQL_USER: dbuser
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - databases
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  mongodb:
+    image: mongo:7.0
+    container_name: mongo_server
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Configura MONGO_INITDB_ROOT_PASSWORD en .env}
+      MONGO_INITDB_DATABASE: mydb
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - databases
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      timeout: 20s
+      retries: 10
+
+  oracle:
+    image: gvenzl/oracle-xe:21-slim
+    container_name: oracle_server
+    environment:
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Configura ORACLE_PASSWORD en .env}
+      APP_USER: appuser
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Configura APP_USER_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:1521:1521"
+    volumes:
+      - oracle_data:/opt/oracle/oradata
+    networks:
+      - databases
+    healthcheck:
+      test: ["CMD-SHELL", "echo 'select 1 from dual;' | sqlplus -s system/\"$$ORACLE_PASSWORD\"@localhost/XEPDB1 | grep -q 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: sql_server
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Configura MSSQL_SA_PASSWORD en .env}
+    ports:
+      - "127.0.0.1:1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    networks:
+      - databases
+    healthcheck:
+      test: ["CMD-SHELL", '/opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  sqlite:
+    image: coleifer/sqlite-web
+    container_name: sqlite_server
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - sqlite_data:/data
+    environment:
+      - SQLITE_DATABASE=mydb.db
+    networks:
+      - databases
+
+volumes:
+  mysql_data:
+  mongo_data:
+  oracle_data:
+  sqlserver_data:
+  sqlite_data:
+
+networks:
+  databases:
+    driver: bridge
