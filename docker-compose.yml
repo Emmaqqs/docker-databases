@@ -3,10 +3,10 @@ services:
     image: mysql:8.0.36
     container_name: mysql_server
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set in .env}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Configura MYSQL_ROOT_PASSWORD en .env}
       MYSQL_DATABASE: mydb
       MYSQL_USER: dbuser
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set in .env}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Configura MYSQL_PASSWORD en .env}
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
@@ -23,7 +23,7 @@ services:
     container_name: mongo_server
     environment:
       MONGO_INITDB_ROOT_USERNAME: admin
-      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Set in .env}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:?Configura MONGO_INITDB_ROOT_PASSWORD en .env}
       MONGO_INITDB_DATABASE: mydb
     ports:
       - "127.0.0.1:27017:27017"
@@ -40,9 +40,9 @@ services:
     image: gvenzl/oracle-xe:21-slim
     container_name: oracle_server
     environment:
-      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Set in .env}
+      ORACLE_PASSWORD: ${ORACLE_PASSWORD:?Configura ORACLE_PASSWORD en .env}
       APP_USER: appuser
-      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Set in .env}
+      APP_USER_PASSWORD: ${APP_USER_PASSWORD:?Configura APP_USER_PASSWORD en .env}
     ports:
       - "127.0.0.1:1521:1521"
     volumes:
@@ -50,7 +50,7 @@ services:
     networks:
       - databases
     healthcheck:
-      test: ["CMD-SHELL", "echo 'select 1 from dual;' | sqlplus -s system/$$ORACLE_PASSWORD@localhost/XEPDB1 | grep -q 1"]
+      test: ["CMD-SHELL", "echo 'select 1 from dual;' | sqlplus -s system/\"$$ORACLE_PASSWORD\"@localhost/XEPDB1 | grep -q 1"]
       interval: 10s
       timeout: 10s
       retries: 20
@@ -60,7 +60,7 @@ services:
     container_name: sql_server
     environment:
       ACCEPT_EULA: "Y"
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set in .env}
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Configura MSSQL_SA_PASSWORD en .env}
     ports:
       - "127.0.0.1:1433:1433"
     volumes:
